@@ -71,7 +71,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-14, target: macos-arm64, tasks: packageDmg, label: macos-apple-silicon }
+          - { os: macos-15, target: macos-arm64, tasks: packageDmg, label: macos-apple-silicon }
           - { os: macos-15-intel, target: macos-x64, tasks: packageDmg, label: macos-intel }
           - { os: windows-latest, target: windows-x64, tasks: packageMsi, label: windows }
           - { os: ubuntu-latest, target: linux-x64, tasks: packageDeb packageRpm, label: linux }
@@ -115,7 +115,6 @@ jobs:
 
   release:
     needs: [android, desktop]
-    if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

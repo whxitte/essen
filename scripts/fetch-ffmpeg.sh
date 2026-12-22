@@ -23,6 +23,14 @@ RIEDL_AMD64="1795212433_9.1"
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 fetch() { curl -fsSL --retry 3 -o "$2" "$1"; }
+# unzip is missing from Git Bash on Windows runners; fall back to PowerShell there.
+unzip_to() {
+  if command -v unzip >/dev/null; then unzip -q -o "$1" -d "$2"
+  else
+    mkdir -p "$2"
+    powershell.exe -NoProfile -Command "Expand-Archive -Force -LiteralPath '$(cygpath -w "$1")' -DestinationPath '$(cygpath -w "$2")'"
+  fi
+}
 
 mkdir -p "$DEST"
 case "$TARGET" in
@@ -38,7 +46,7 @@ case "$TARGET" in
     if [ "$TARGET" = linux-x64 ]; then
       tar -xJf "$FILE"; cp "${FILE%.tar.xz}/bin/ffmpeg" "${FILE%.tar.xz}/bin/ffprobe" "$DEST/"
     else
-      unzip -q "$FILE"; cp "${FILE%.zip}/bin/ffmpeg.exe" "${FILE%.zip}/bin/ffprobe.exe" "$DEST/"
+      unzip_to "$FILE" .; cp "${FILE%.zip}/bin/ffmpeg.exe" "${FILE%.zip}/bin/ffprobe.exe" "$DEST/"
     fi
     ;;
   macos-arm64|macos-x64)
@@ -50,7 +58,7 @@ case "$TARGET" in
       WANT="$(cut -d' ' -f1 < "$WORK/$tool.zip.sha256")"
       GOT="$(sha256 "$WORK/$tool.zip")"
       [ "$WANT" = "$GOT" ] || { echo "checksum mismatch for $tool.zip" >&2; exit 1; }
-      unzip -q -o "$WORK/$tool.zip" -d "$WORK/$tool"
+      unzip_to "$WORK/$tool.zip" "$WORK/$tool"
       cp "$WORK/$tool/$tool" "$DEST/"
     done
     ;;
