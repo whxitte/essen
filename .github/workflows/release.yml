@@ -21,11 +21,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37.2"
+        with:
+          packages: "platform-tools platforms;android-37.2"
       - uses: gradle/actions/setup-gradle@v4
       - name: Install test tools (exiftool, ffmpeg)
         run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl ffmpeg
@@ -35,11 +36,12 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37.2"
+        with:
+          packages: "platform-tools platforms;android-37.2"
       - uses: gradle/actions/setup-gradle@v4
       - name: Restore signing key (optional)
         env:
@@ -78,11 +80,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37.2"
+        with:
+          packages: "platform-tools platforms;android-37.2"
       - uses: gradle/actions/setup-gradle@v4
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
@@ -115,7 +118,7 @@ jobs:
     if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { path: dist, merge-multiple: true }
       - name: Checksums
