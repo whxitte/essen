@@ -1,0 +1,1 @@
+Pinned in build files: Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3, Gradle 9.6.1, Media3 1.11.2
